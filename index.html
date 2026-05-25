@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>石头剪刀布</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+  }
+
+  .container {
+    text-align: center;
+    padding: 40px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 24px;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    min-width: 420px;
+  }
+
+  h1 {
+    font-size: 2.5rem;
+    margin-bottom: 8px;
+    background: linear-gradient(90deg, #f72585, #7209b7);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .scoreboard {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    margin: 24px 0;
+    font-size: 1.1rem;
+  }
+
+  .score-item {
+    text-align: center;
+  }
+
+  .score-label {
+    font-size: 0.85rem;
+    opacity: 0.7;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .score-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #4cc9f0;
+  }
+
+  .vs {
+    font-size: 1.5rem;
+    opacity: 0.4;
+    font-weight: 700;
+  }
+
+  .arena {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 50px;
+    margin: 30px 0;
+    min-height: 140px;
+  }
+
+  .choice-display {
+    font-size: 5rem;
+    width: 100px;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+    transition: transform 0.3s, background 0.3s;
+  }
+
+  .choice-display.winner {
+    background: rgba(76, 201, 240, 0.25);
+    transform: scale(1.1);
+    box-shadow: 0 0 30px rgba(76, 201, 240, 0.4);
+  }
+
+  .choice-display.loser {
+    opacity: 0.5;
+  }
+
+  .choice-display.shake {
+    animation: shake 0.5s ease-in-out;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-15deg); }
+    75% { transform: rotate(15deg); }
+  }
+
+  .result-text {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 10px 0 24px;
+    min-height: 2em;
+    color: #f72585;
+  }
+
+  .result-text.win { color: #4cc9f0; }
+  .result-text.lose { color: #f72585; }
+  .result-text.draw { color: #ffd166; }
+
+  .buttons {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .btn {
+    font-size: 3rem;
+    width: 80px;
+    height: 80px;
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 16px;
+    background: rgba(255,255,255,0.06);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn:hover {
+    background: rgba(255,255,255,0.15);
+    border-color: rgba(255,255,255,0.3);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  }
+
+  .btn:active {
+    transform: scale(0.93);
+  }
+
+  .btn-label {
+    font-size: 0.75rem;
+    opacity: 0.6;
+    margin-top: 6px;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .reset-btn {
+    margin-top: 24px;
+    padding: 8px 24px;
+    font-size: 0.85rem;
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    background: transparent;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .reset-btn:hover {
+    color: #fff;
+    border-color: rgba(255,255,255,0.4);
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>石头剪刀布</h1>
+
+  <div class="scoreboard">
+    <div class="score-item">
+      <div class="score-label">你</div>
+      <div class="score-value" id="playerScore">0</div>
+    </div>
+    <div class="vs">VS</div>
+    <div class="score-item">
+      <div class="score-label">电脑</div>
+      <div class="score-value" id="computerScore">0</div>
+    </div>
+  </div>
+
+  <div class="arena">
+    <div class="choice-display" id="playerChoice">❓</div>
+    <div class="choice-display" id="computerChoice">❓</div>
+  </div>
+
+  <div class="result-text" id="resultText">选一个出手吧！</div>
+
+  <div class="buttons">
+    <div class="btn-group">
+      <button class="btn" onclick="play('rock')" title="石头">🪨</button>
+      <span class="btn-label">石头</span>
+    </div>
+    <div class="btn-group">
+      <button class="btn" onclick="play('scissors')" title="剪刀">✂️</button>
+      <span class="btn-label">剪刀</span>
+    </div>
+    <div class="btn-group">
+      <button class="btn" onclick="play('paper')" title="布">📄</button>
+      <span class="btn-label">布</span>
+    </div>
+  </div>
+
+  <button class="reset-btn" onclick="resetGame()">重新开始</button>
+</div>
+
+<script>
+const choices = ['rock', 'paper', 'scissors'];
+const emojis = { rock: '🪨', paper: '📄', scissors: '✂️' };
+const labels = { rock: '石头', paper: '布', scissors: '剪刀' };
+
+let playerScore = 0;
+let computerScore = 0;
+
+const playerDisplay = document.getElementById('playerChoice');
+const computerDisplay = document.getElementById('computerChoice');
+const resultText = document.getElementById('resultText');
+const playerScoreEl = document.getElementById('playerScore');
+const computerScoreEl = document.getElementById('computerScore');
+
+function play(playerChoice) {
+  const computerChoice = choices[Math.floor(Math.random() * 3)];
+
+  playerDisplay.textContent = emojis[playerChoice];
+  computerDisplay.textContent = emojis[computerChoice];
+
+  playerDisplay.className = 'choice-display shake';
+  computerDisplay.className = 'choice-display shake';
+
+  let result;
+  if (playerChoice === computerChoice) {
+    result = 'draw';
+  } else if (
+    (playerChoice === 'rock' && computerChoice === 'scissors') ||
+    (playerChoice === 'scissors' && computerChoice === 'paper') ||
+    (playerChoice === 'paper' && computerChoice === 'rock')
+  ) {
+    result = 'win';
+  } else {
+    result = 'lose';
+  }
+
+  setTimeout(() => {
+    playerDisplay.classList.remove('shake');
+    computerDisplay.classList.remove('shake');
+
+    resultText.classList.remove('win', 'lose', 'draw');
+    playerDisplay.classList.remove('winner', 'loser');
+    computerDisplay.classList.remove('winner', 'loser');
+
+    if (result === 'win') {
+      playerScore++;
+      resultText.textContent = `你赢了！${labels[playerChoice]} 击败 ${labels[computerChoice]}`;
+      resultText.classList.add('win');
+      playerDisplay.classList.add('winner');
+      computerDisplay.classList.add('loser');
+    } else if (result === 'lose') {
+      computerScore++;
+      resultText.textContent = `你输了！${labels[computerChoice]} 击败 ${labels[playerChoice]}`;
+      resultText.classList.add('lose');
+      computerDisplay.classList.add('winner');
+      playerDisplay.classList.add('loser');
+    } else {
+      resultText.textContent = `平局！都是 ${labels[playerChoice]}`;
+      resultText.classList.add('draw');
+    }
+
+    playerScoreEl.textContent = playerScore;
+    computerScoreEl.textContent = computerScore;
+  }, 500);
+}
+
+function resetGame() {
+  playerScore = 0;
+  computerScore = 0;
+  playerScoreEl.textContent = '0';
+  computerScoreEl.textContent = '0';
+  playerDisplay.textContent = '❓';
+  computerDisplay.textContent = '❓';
+  playerDisplay.className = 'choice-display';
+  computerDisplay.className = 'choice-display';
+  resultText.textContent = '选一个出手吧！';
+  resultText.classList.remove('win', 'lose', 'draw');
+}
+</script>
+</body>
+</html>
